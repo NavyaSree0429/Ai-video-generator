@@ -8,6 +8,7 @@ import Dashboard from '../pages/Dashboard';
 import Login from '../pages/Login';
 import Register from '../pages/Register';
 import VideoStudio from '../pages/VideoStudio';
+import GenerationQueue from '../pages/GenerationQueue';
 import VideoEditor from '../pages/VideoEditor';
 import Projects from '../pages/Projects';
 import Instagram from '../pages/Instagram';
@@ -37,6 +38,7 @@ const AppRoutes = () => {
       <Route element={<ProtectedRoute />}>
         <Route path="/" element={<Layout><Dashboard /></Layout>} />
         <Route path="/studio" element={<Layout><VideoStudio /></Layout>} />
+        <Route path="/queue" element={<Layout><GenerationQueue /></Layout>} />
         <Route path="/editor" element={<Layout><VideoEditor /></Layout>} />
         <Route path="/projects" element={<Layout><Projects /></Layout>} />
         <Route path="/instagram" element={<Layout><Instagram /></Layout>} />

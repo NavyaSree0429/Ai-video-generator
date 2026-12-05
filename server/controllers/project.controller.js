@@ -1,9 +1,9 @@
 const mongoose = require('mongoose');
 const Project = require('../models/Project');
 const { successResponse, paginatedResponse, errorResponse } = require('../utils/apiResponse');
+const devStore = require('../utils/devMemoryStore');
 
-// In-memory fallback projects cache for offline development mode
-const inMemoryProjects = [];
+const inMemoryProjects = devStore.projects;
 
 /**
  * Create a new video project

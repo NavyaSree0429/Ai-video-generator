@@ -7,6 +7,10 @@ const path = require('path');
 const healthRoutes = require('./routes/health.routes');
 const authRoutes = require('./routes/auth.routes');
 const projectRoutes = require('./routes/project.routes');
+const mediaRoutes = require('./routes/media.routes');
+const videoRoutes = require('./routes/video.routes');
+const generationRoutes = require('./routes/generation.routes');
+const aiRoutes = require('./routes/ai.routes');
 const { errorHandler, notFoundHandler } = require('./middleware/error.middleware');
 
 const app = express();
@@ -45,6 +49,10 @@ app.get('/', (req, res) => {
 app.use('/api/v1', healthRoutes);
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/projects', projectRoutes);
+app.use('/api/v1/media', mediaRoutes);
+app.use('/api/v1/videos', videoRoutes);
+app.use('/api/v1/generation-jobs', generationRoutes);
+app.use('/api/v1/ai', aiRoutes);
 
 // 404 & Centralized Error Handlers
 app.use(notFoundHandler);

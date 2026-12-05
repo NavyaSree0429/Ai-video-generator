@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import api from '../services/api';
 import projectService from '../services/projectService';
+import videoService from '../services/videoService';
 
 const Dashboard = () => {
   const [stats, setStats] = useState({
@@ -26,9 +27,10 @@ const Dashboard = () => {
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
-        const [statusRes, projectsRes] = await Promise.allSettled([
+        const [statusRes, projectsRes, videosRes] = await Promise.allSettled([
           api.get('/system-status'),
           projectService.getProjects({ page: 1, limit: 1 }),
+          videoService.getVideos({ page: 1, limit: 1 }),
         ]);
 
         if (statusRes.status === 'fulfilled' && statusRes.value?.success) {
@@ -38,6 +40,11 @@ const Dashboard = () => {
         if (projectsRes.status === 'fulfilled' && projectsRes.value?.success) {
           const totalProjects = projectsRes.value.data?.pagination?.totalItems || 0;
           setStats((prev) => ({ ...prev, totalProjects }));
+        }
+
+        if (videosRes.status === 'fulfilled' && videosRes.value?.success) {
+          const generatedVideos = videosRes.value.data?.pagination?.totalItems || 0;
+          setStats((prev) => ({ ...prev, generatedVideos }));
         }
       } catch (err) {
         console.warn('Dashboard load warning:', err.message);

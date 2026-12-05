@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
   Sparkles,
+  ListChecks,
   Film,
   FolderOpen,
   Camera,
@@ -14,6 +15,7 @@ import {
 const navItems = [
   { name: 'Dashboard', path: '/', icon: LayoutDashboard },
   { name: 'AI Studio', path: '/studio', icon: Sparkles },
+  { name: 'Job Queue', path: '/queue', icon: ListChecks },
   { name: 'Video Editor', path: '/editor', icon: Film },
   { name: 'Projects', path: '/projects', icon: FolderOpen },
   { name: 'Instagram', path: '/instagram', icon: Camera },
