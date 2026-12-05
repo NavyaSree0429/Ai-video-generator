@@ -1,70 +1,95 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Video, User, LogOut, Bell, Sparkles } from 'lucide-react';
+import { PlaySquare, LogOut, Bell } from 'lucide-react';
+
+const getInitials = (name = '') => {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'U';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+};
 
 const Navbar = () => {
   const { user, logout } = useAuth();
 
   return (
-    <header className="h-16 border-b border-slate-800 bg-slate-900/60 backdrop-blur px-6 flex items-center justify-between sticky top-0 z-40">
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-600 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-purple-500/20">
-          <Video className="w-5 h-5" />
+    <header className="h-16 bg-surface border-b border-outline px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
+      {/* App Logo & Subtitle */}
+      <Link to="/" className="flex items-center gap-3.5">
+        <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-on-primary shrink-0">
+          <PlaySquare className="w-5 h-5" />
         </div>
-        <div>
-          <h1 className="font-bold text-lg text-white flex items-center gap-2">
-            AI Video Studio
-            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20">
+        <div className="flex flex-col">
+          <div className="flex items-center gap-2">
+            <span className="font-headline text-base text-on-surface tracking-tight">
+              AI Video Studio
+            </span>
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container text-[11px] font-medium">
               MVP
             </span>
-          </h1>
-          <p className="text-xs text-slate-400">Instagram Auto Publisher</p>
+          </div>
+          <span className="text-xs text-on-surface-variant">
+            Instagram Auto Publisher
+          </span>
         </div>
-      </div>
+      </Link>
 
+      {/* Right Global Controls */}
       <div className="flex items-center gap-4">
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-medium">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Strictly Free Tier Mode</span>
-        </div>
-
-        <button 
-          className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
-          title="Notifications"
+        <span
+          role="status"
+          className="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-success-container text-on-success-container text-xs font-semibold"
         >
-          <Bell className="w-5 h-5" />
+          <span className="w-2 h-2 rounded-full bg-success shrink-0" />
+          <span>Strictly Free Tier Mode</span>
+        </span>
+
+        <button
+          type="button"
+          aria-label="Notifications"
+          title="Notifications"
+          className="relative inline-flex items-center justify-center w-9 h-9 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface border border-outline transition-colors"
+        >
+          <Bell className="w-[18px] h-[18px]" />
+          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary" />
         </button>
 
         {user ? (
-          <div className="flex items-center gap-3 pl-2 border-l border-slate-800">
-            <div className="flex items-center gap-2 text-sm text-slate-300">
-              <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-purple-400 font-semibold border border-slate-700">
-                {user.name ? user.name[0].toUpperCase() : 'U'}
-              </div>
-              <span className="font-medium text-slate-200">{user.name}</span>
+          <div className="flex items-center gap-2.5 pl-3 border-l border-outline">
+            <div
+              className="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center text-xs font-semibold"
+              title={user.name || user.email}
+            >
+              {getInitials(user.name || user.email)}
             </div>
+            <span className="hidden md:inline text-sm font-medium text-on-surface max-w-[140px] truncate">
+              {user.name}
+            </span>
             <button
+              type="button"
               onClick={logout}
-              className="p-2 text-slate-400 hover:text-red-400 hover:bg-slate-800 rounded-lg transition"
-              title="Logout"
+              aria-label="Log out"
+              title="Log out"
+              className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-error border border-outline transition-colors"
             >
               <LogOut className="w-4 h-4" />
             </button>
           </div>
         ) : (
           <div className="flex items-center gap-2">
-            <a
-              href="/login"
-              className="text-sm px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition"
+            <Link
+              to="/login"
+              className="text-sm px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors"
             >
               Sign In
-            </a>
-            <a
-              href="/register"
-              className="text-sm px-3.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-medium transition shadow-sm"
+            </Link>
+            <Link
+              to="/register"
+              className="text-sm px-3.5 py-1.5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary font-semibold transition-colors"
             >
               Register
-            </a>
+            </Link>
           </div>
         )}
       </div>
@@ -73,4 +98,3 @@ const Navbar = () => {
 };
 
 export default Navbar;
-

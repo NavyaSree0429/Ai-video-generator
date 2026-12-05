@@ -62,20 +62,34 @@ const createProject = async (req, res) => {
 };
 
 /**
- * Get all user projects with pagination
+ * Get all user projects with pagination and optional filters
  * GET /api/v1/projects
  */
 const getProjects = async (req, res) => {
   try {
     const userId = req.user._id || req.user.id;
-    const page = parseInt(req.query.page, 10) || 1;
-    const limit = Math.min(parseInt(req.query.limit, 10) || 10, 50);
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 6, 1), 50);
     const skip = (page - 1) * limit;
+
+    const { search, language, projectType, status } = req.query;
 
     // 1. Primary: MongoDB mode
     if (mongoose.connection.readyState === 1) {
-      const totalItems = await Project.countDocuments({ userId });
-      const projects = await Project.find({ userId })
+      const query = { userId };
+      if (language && language !== 'All') query.language = language;
+      if (projectType && projectType !== 'All') query.projectType = projectType;
+      if (status && status !== 'All') query.status = status;
+      if (search && search.trim()) {
+        const escaped = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        query.$or = [
+          { title: { $regex: escaped, $options: 'i' } },
+          { description: { $regex: escaped, $options: 'i' } }
+        ];
+      }
+
+      const totalItems = await Project.countDocuments(query);
+      const projects = await Project.find(query)
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit);
@@ -89,7 +103,28 @@ const getProjects = async (req, res) => {
     }
 
     // 2. Fallback: In-memory mode
-    const userProjects = inMemoryProjects.filter(p => p.userId.toString() === userId.toString());
+    let userProjects = inMemoryProjects.filter(
+      (p) => p.userId.toString() === userId.toString()
+    );
+
+    if (language && language !== 'All') {
+      userProjects = userProjects.filter((p) => p.language === language);
+    }
+    if (projectType && projectType !== 'All') {
+      userProjects = userProjects.filter((p) => p.projectType === projectType);
+    }
+    if (status && status !== 'All') {
+      userProjects = userProjects.filter((p) => p.status === status);
+    }
+    if (search && search.trim()) {
+      const q = search.trim().toLowerCase();
+      userProjects = userProjects.filter(
+        (p) =>
+          p.title.toLowerCase().includes(q) ||
+          (p.description && p.description.toLowerCase().includes(q))
+      );
+    }
+
     const totalItems = userProjects.length;
     const paginatedItems = userProjects.slice(skip, skip + limit);
 
@@ -144,12 +179,19 @@ const updateProject = async (req, res) => {
   try {
     const { projectId } = req.params;
     const userId = req.user._id || req.user.id;
-    const { title, description, language, status } = req.body;
+    const { title, description, language, projectType, status } = req.body;
+
+    const updates = {};
+    if (title !== undefined) updates.title = title.trim();
+    if (description !== undefined) updates.description = description;
+    if (language !== undefined) updates.language = language;
+    if (projectType !== undefined) updates.projectType = projectType;
+    if (status !== undefined) updates.status = status;
 
     if (mongoose.connection.readyState === 1) {
       const project = await Project.findOneAndUpdate(
         { _id: projectId, userId },
-        { $set: { title, description, language, status } },
+        { $set: updates },
         { new: true, runValidators: true }
       );
 
@@ -168,10 +210,11 @@ const updateProject = async (req, res) => {
       return errorResponse(res, 404, 'Project not found.');
     }
 
-    if (title) memProject.title = title.trim();
+    if (title !== undefined) memProject.title = title.trim();
     if (description !== undefined) memProject.description = description;
-    if (language) memProject.language = language;
-    if (status) memProject.status = status;
+    if (language !== undefined) memProject.language = language;
+    if (projectType !== undefined) memProject.projectType = projectType;
+    if (status !== undefined) memProject.status = status;
     memProject.updatedAt = new Date().toISOString();
 
     return successResponse(res, 200, 'Project updated successfully (Dev Mode)', { project: memProject });

@@ -1,16 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  FolderKanban, 
-  Video, 
-  Calendar, 
-  CheckCircle2, 
-  AlertCircle, 
-  Activity,
+import { Link } from 'react-router-dom';
+import {
+  FolderKanban,
+  Video,
+  Calendar,
+  CheckCircle2,
   ArrowRight,
   Sparkles,
-  Server
+  Server,
 } from 'lucide-react';
 import api from '../services/api';
+import projectService from '../services/projectService';
 
 const Dashboard = () => {
   const [stats, setStats] = useState({
@@ -18,23 +18,29 @@ const Dashboard = () => {
     generatedVideos: 0,
     draftVideos: 0,
     publishedVideos: 0,
-    scheduledVideos: 0
+    scheduledVideos: 0,
   });
 
   const [systemStatus, setSystemStatus] = useState(null);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
-        const statusRes = await api.get('/system-status');
-        if (statusRes.success) {
-          setSystemStatus(statusRes.data);
+        const [statusRes, projectsRes] = await Promise.allSettled([
+          api.get('/system-status'),
+          projectService.getProjects({ page: 1, limit: 1 }),
+        ]);
+
+        if (statusRes.status === 'fulfilled' && statusRes.value?.success) {
+          setSystemStatus(statusRes.value.data);
+        }
+
+        if (projectsRes.status === 'fulfilled' && projectsRes.value?.success) {
+          const totalProjects = projectsRes.value.data?.pagination?.totalItems || 0;
+          setStats((prev) => ({ ...prev, totalProjects }));
         }
       } catch (err) {
-        console.warn('Backend system status check:', err.message);
-      } finally {
-        setLoading(false);
+        console.warn('Dashboard load warning:', err.message);
       }
     };
 
@@ -51,32 +57,32 @@ const Dashboard = () => {
   return (
     <div className="p-8 space-y-8 max-w-7xl mx-auto">
       {/* Welcome Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-purple-900/40 via-indigo-900/30 to-slate-900 border border-purple-500/20 p-8">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary-container/50 via-surface to-surface border border-primary/20 p-8">
         <div className="relative z-10 space-y-3 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-xs font-semibold border border-purple-500/30">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-container text-on-primary-container text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Phase 1 Initialized — Core Architecture Ready</span>
+            <span>Phase 2 Active — Auth &amp; Project Library Ready</span>
           </div>
-          <h2 className="text-3xl font-bold tracking-tight text-white">
-            AI Video Studio & Instagram Auto Publisher
+          <h2 className="font-headline text-3xl tracking-tight text-on-surface">
+            AI Video Studio &amp; Instagram Auto Publisher
           </h2>
-          <p className="text-slate-300 text-sm leading-relaxed">
-            Create AI short & long-form videos with Telugu & English narration, edit scenes with FFmpeg, and auto-publish or schedule directly to your Instagram Creator account without incurring any paid API costs.
+          <p className="text-on-surface-variant text-sm leading-relaxed">
+            Create AI short &amp; long-form videos with Telugu &amp; English narration, edit scenes with FFmpeg, and auto-publish or schedule directly to your Instagram Creator account without incurring any paid API costs.
           </p>
-          <div className="pt-2 flex items-center gap-3">
-            <a
-              href="/studio"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-medium text-sm transition shadow-lg shadow-purple-600/20"
+          <div className="pt-2 flex flex-wrap items-center gap-3">
+            <Link
+              to="/projects"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary font-semibold text-sm transition-colors shadow-lg shadow-primary/20"
             >
-              <span>Launch AI Studio</span>
+              <span>Open Project Library</span>
               <ArrowRight className="w-4 h-4" />
-            </a>
-            <a
-              href="/projects"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition border border-slate-700"
+            </Link>
+            <Link
+              to="/studio"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-high hover:bg-outline-variant text-on-surface text-sm font-semibold transition-colors border border-outline"
             >
-              View Projects
-            </a>
+              Launch AI Studio
+            </Link>
           </div>
         </div>
       </div>
@@ -88,11 +94,11 @@ const Dashboard = () => {
           return (
             <div
               key={idx}
-              className="rounded-xl bg-slate-900/60 border border-slate-800 p-5 flex items-center justify-between"
+              className="rounded-xl bg-surface border border-outline p-5 flex items-center justify-between"
             >
               <div className="space-y-1">
-                <p className="text-xs font-medium text-slate-400">{card.label}</p>
-                <p className="text-2xl font-bold text-white">{card.value}</p>
+                <p className="text-xs font-semibold text-on-surface-variant">{card.label}</p>
+                <p className="text-2xl font-bold text-on-surface tabular-nums">{card.value}</p>
               </div>
               <div className={`w-12 h-12 rounded-xl bg-gradient-to-tr ${card.color} flex items-center justify-center text-white shadow-md`}>
                 <Icon className="w-6 h-6" />
@@ -103,44 +109,48 @@ const Dashboard = () => {
       </div>
 
       {/* Architecture & System Status Card */}
-      <div className="rounded-2xl bg-slate-900/60 border border-slate-800 p-6 space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+      <div className="rounded-2xl bg-surface border border-outline p-6 space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-outline">
           <div className="flex items-center gap-2.5">
-            <Server className="w-5 h-5 text-purple-400" />
-            <h3 className="font-semibold text-white text-base">Backend & Service Integration Status</h3>
+            <Server className="w-5 h-5 text-primary" />
+            <h3 className="font-semibold text-on-surface text-base">
+              Backend &amp; Service Integration Status
+            </h3>
           </div>
-          <span className="text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">
+          <span className="text-xs px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-semibold">
             Strictly Free Tier
           </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-          <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-1">
+          <div className="p-4 rounded-xl bg-background border border-outline space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-slate-400">Database Engine</span>
-              <span className="text-[11px] font-semibold text-purple-400">MongoDB Atlas / Mongoose</span>
+              <span className="text-xs text-on-surface-variant">Database Engine</span>
+              <span className="text-[11px] font-semibold text-on-primary-container">
+                MongoDB Atlas / Mongoose
+              </span>
             </div>
-            <p className="text-sm font-medium text-slate-200">
-              {systemStatus?.database?.connected ? 'Connected' : 'Configured (Atlas M0)'}
+            <p className="text-sm font-medium text-on-surface">
+              {systemStatus?.database?.connected ? 'Connected' : 'Dev Fallback Active (Atlas M0 Ready)'}
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-1">
+          <div className="p-4 rounded-xl bg-background border border-outline space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-slate-400">AI Inference Service</span>
-              <span className="text-[11px] font-semibold text-emerald-400">FastAPI + Free Providers</span>
+              <span className="text-xs text-on-surface-variant">AI Inference Service</span>
+              <span className="text-[11px] font-semibold text-success">FastAPI + Free Providers</span>
             </div>
-            <p className="text-sm font-medium text-slate-200">
+            <p className="text-sm font-medium text-on-surface">
               Pollinations + Edge-TTS + Gemini
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-1">
+          <div className="p-4 rounded-xl bg-background border border-outline space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-slate-400">Video Processing</span>
-              <span className="text-[11px] font-semibold text-indigo-400">FFmpeg (Static)</span>
+              <span className="text-xs text-on-surface-variant">Video Processing</span>
+              <span className="text-[11px] font-semibold text-info">FFmpeg (Static)</span>
             </div>
-            <p className="text-sm font-medium text-slate-200">
+            <p className="text-sm font-medium text-on-surface">
               Reels 9:16 + Scene Stitching
             </p>
           </div>
@@ -151,4 +161,3 @@ const Dashboard = () => {
 };
 
 export default Dashboard;
-

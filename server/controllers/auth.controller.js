@@ -38,7 +38,10 @@ const register = async (req, res) => {
         password
       });
 
-      const token = generateToken(user._id, user.role);
+      const token = generateToken(user._id, user.role, {
+        name: user.name,
+        email: user.email
+      });
 
       return successResponse(res, 201, 'User registered successfully', {
         token,
@@ -73,7 +76,10 @@ const register = async (req, res) => {
     };
 
     inMemoryUsers.set(normalizedEmail, memUser);
-    const token = generateToken(memUser._id, memUser.role);
+    const token = generateToken(memUser._id, memUser.role, {
+      name: memUser.name,
+      email: memUser.email
+    });
 
     return successResponse(res, 201, 'User registered successfully (Dev Mode)', {
       token,
@@ -120,7 +126,10 @@ const login = async (req, res) => {
         return errorResponse(res, 403, 'Your account has been deactivated.');
       }
 
-      const token = generateToken(user._id, user.role);
+      const token = generateToken(user._id, user.role, {
+        name: user.name,
+        email: user.email
+      });
 
       return successResponse(res, 200, 'Login successful', {
         token,
@@ -161,7 +170,10 @@ const login = async (req, res) => {
       }
     }
 
-    const token = generateToken(memUser._id, memUser.role);
+    const token = generateToken(memUser._id, memUser.role, {
+      name: memUser.name,
+      email: memUser.email
+    });
 
     return successResponse(res, 200, 'Login successful (Dev Mode)', {
       token,
@@ -194,6 +206,58 @@ const getMe = async (req, res) => {
 };
 
 /**
+ * Update current authenticated user profile
+ * PATCH /api/v1/auth/me
+ */
+const updateMe = async (req, res) => {
+  try {
+    const { name } = req.body;
+    const userId = req.user._id || req.user.id;
+
+    if (!name || !name.trim()) {
+      return errorResponse(res, 400, 'User name is required.');
+    }
+
+    if (mongoose.connection.readyState === 1) {
+      const user = await User.findByIdAndUpdate(
+        userId,
+        { name: name.trim() },
+        { new: true, runValidators: true }
+      ).select('-password');
+
+      if (!user) {
+        return errorResponse(res, 404, 'User not found.');
+      }
+
+      return successResponse(res, 200, 'Profile updated successfully', {
+        user: {
+          id: user._id,
+          name: user.name,
+          email: user.email,
+          role: user.role
+        }
+      });
+    }
+
+    const memUser = inMemoryUsers.get(req.user.email);
+    if (memUser) {
+      memUser.name = name.trim();
+    }
+
+    return successResponse(res, 200, 'Profile updated successfully (Dev Mode)', {
+      user: {
+        id: userId,
+        name: name.trim(),
+        email: req.user.email,
+        role: req.user.role
+      }
+    });
+  } catch (error) {
+    return errorResponse(res, 500, error.message || 'Error updating profile');
+  }
+};
+
+/**
  * Logout
  * POST /api/v1/auth/logout
  */
@@ -205,6 +269,7 @@ module.exports = {
   register,
   login,
   getMe,
+  updateMe,
   logout
 };
 

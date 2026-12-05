@@ -9,7 +9,7 @@ router.post('/login', authController.login);
 
 // Protected routes
 router.get('/me', protect, authController.getMe);
+router.patch('/me', protect, authController.updateMe);
 router.post('/logout', protect, authController.logout);
 
 module.exports = router;
-

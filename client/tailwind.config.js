@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -7,6 +8,37 @@ export default {
   theme: {
     extend: {
       colors: {
+        primary: '#7c3aed',
+        'on-primary': '#ffffff',
+        'primary-hover': '#732ee4',
+        'primary-container': '#3f008e',
+        'on-primary-container': '#eaddff',
+        background: '#0b0f19',
+        'on-background': '#eef0ff',
+        surface: '#111827',
+        'on-surface': '#eef0ff',
+        'surface-container-low': '#141b2b',
+        'surface-container': '#171b26',
+        'surface-container-high': '#1e293b',
+        'on-surface-variant': '#a8abb9',
+        outline: '#1e293b',
+        'outline-variant': '#3c475a',
+        success: '#10b981',
+        'on-success': '#002113',
+        'success-container': '#003824',
+        'on-success-container': '#6ffbbe',
+        info: '#3b82f6',
+        'on-info': '#001a42',
+        'info-container': '#002e6a',
+        'on-info-container': '#d8e2ff',
+        warning: '#f59e0b',
+        'on-warning': '#2a1700',
+        'warning-container': '#472a00',
+        'on-warning-container': '#ffddb8',
+        error: '#de3730',
+        'on-error': '#070707',
+        'error-container': '#690005',
+        'on-error-container': '#ffdad6',
         brand: {
           50: '#f5f3ff',
           100: '#ede9fe',
@@ -15,9 +47,14 @@ export default {
           700: '#6d28d9',
           900: '#4c1d95',
         }
-      }
+      },
+      fontFamily: {
+        headline: ['"Alata"', 'sans-serif'],
+        title: ['"Instrument Sans"', 'sans-serif'],
+        body: ['"Instrument Sans"', 'sans-serif'],
+        label: ['"Instrument Sans"', 'sans-serif'],
+      },
     },
   },
   plugins: [],
-}
-
+};
