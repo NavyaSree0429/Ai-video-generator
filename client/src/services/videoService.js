@@ -12,6 +12,26 @@ const videoService = {
       headers: { 'Content-Type': 'multipart/form-data' }
     });
   },
+  uploadAudio: (file, projectId = '') => {
+    const formData = new FormData();
+    formData.append('file', file);
+    if (projectId) {
+      formData.append('projectId', projectId);
+    }
+    return api.post('/media/audio', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+  },
+  uploadSubtitle: (file, projectId = '') => {
+    const formData = new FormData();
+    formData.append('file', file);
+    if (projectId) {
+      formData.append('projectId', projectId);
+    }
+    return api.post('/media/subtitles', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+  },
   deleteMedia: (mediaId) => api.delete(`/media/${mediaId}`),
 
   // Video Generation
@@ -30,6 +50,18 @@ const videoService = {
   getVideoById: (videoId) => api.get(`/videos/${videoId}`),
   updateVideo: (videoId, payload) => api.patch(`/videos/${videoId}`, payload),
   deleteVideo: (videoId) => api.delete(`/videos/${videoId}`),
+
+  // Phase 4: Video Editing & Export
+  trimVideo: (videoId, payload) => api.post(`/videos/${videoId}/edit/trim`, payload),
+  cropVideo: (videoId, payload) => api.post(`/videos/${videoId}/edit/crop`, payload),
+  addTextOverlay: (videoId, payload) => api.post(`/videos/${videoId}/edit/text`, payload),
+  addSubtitles: (videoId, payload) => api.post(`/videos/${videoId}/edit/subtitles`, payload),
+  editAudio: (videoId, payload) => api.post(`/videos/${videoId}/edit/audio`, payload),
+  mergeVideos: (videoId, payload) => api.post(`/videos/${videoId}/edit/merge`, payload),
+  resetVideoEdits: (videoId) => api.post(`/videos/${videoId}/edit/reset`),
+  extractThumbnail: (videoId, timestamp = 1) =>
+    api.post(`/videos/${videoId}/edit/thumbnail`, { timestamp }),
+  exportVideo: (videoId, payload) => api.post(`/videos/${videoId}/export`, payload),
 
   // AI Providers & Content Assistance
   getProvidersStatus: () => api.get('/ai/providers/status'),

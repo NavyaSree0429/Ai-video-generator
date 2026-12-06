@@ -33,7 +33,7 @@ const generationJobSchema = new mongoose.Schema(
     jobType: {
       type: String,
       required: true,
-      enum: ['text-to-video', 'image-to-video', 'long-video'],
+      enum: ['text-to-video', 'image-to-video', 'long-video', 'video-export'],
       default: 'text-to-video'
     },
     title: {

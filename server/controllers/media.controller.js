@@ -126,7 +126,95 @@ const deleteMedia = async (req, res) => {
   }
 };
 
+const uploadMediaAudio = async (req, res) => {
+  try {
+    if (!req.file) {
+      return errorResponse(res, 400, 'Please attach an audio file (MP3, WAV, AAC, M4A, or OGG).');
+    }
+
+    const userId = req.user._id || req.user.id;
+    const storageReference = `/uploads/audio/${req.file.filename}`;
+    const payload = {
+      userId,
+      projectId: req.body.projectId || null,
+      fileName: req.file.filename,
+      originalName: req.file.originalname,
+      mimeType: req.file.mimetype,
+      size: req.file.size,
+      mediaType: 'audio',
+      storageReference,
+      localPath: req.file.path
+    };
+
+    let mediaDoc;
+    if (mongoose.connection.readyState === 1) {
+      mediaDoc = await Media.create(payload);
+    } else {
+      mediaDoc = {
+        _id: new mongoose.Types.ObjectId().toString(),
+        ...payload,
+        createdAt: new Date().toISOString()
+      };
+      devStore.media.unshift(mediaDoc);
+    }
+
+    return successResponse(res, 201, 'Audio uploaded successfully', {
+      mediaId: mediaDoc._id,
+      fileName: mediaDoc.originalName,
+      mediaType: 'audio',
+      storageReference: mediaDoc.storageReference
+    });
+  } catch (error) {
+    return errorResponse(res, 500, error.message || 'Error uploading audio');
+  }
+};
+
+const uploadMediaSubtitle = async (req, res) => {
+  try {
+    if (!req.file) {
+      return errorResponse(res, 400, 'Please attach a subtitle file (.srt or .vtt).');
+    }
+
+    const userId = req.user._id || req.user.id;
+    const storageReference = `/uploads/subtitles/${req.file.filename}`;
+    const payload = {
+      userId,
+      projectId: req.body.projectId || null,
+      fileName: req.file.filename,
+      originalName: req.file.originalname,
+      mimeType: req.file.mimetype || 'text/plain',
+      size: req.file.size,
+      mediaType: 'subtitle',
+      storageReference,
+      localPath: req.file.path
+    };
+
+    let mediaDoc;
+    if (mongoose.connection.readyState === 1) {
+      mediaDoc = await Media.create(payload);
+    } else {
+      mediaDoc = {
+        _id: new mongoose.Types.ObjectId().toString(),
+        ...payload,
+        createdAt: new Date().toISOString()
+      };
+      devStore.media.unshift(mediaDoc);
+    }
+
+    return successResponse(res, 201, 'Subtitle file uploaded successfully', {
+      mediaId: mediaDoc._id,
+      fileName: mediaDoc.originalName,
+      mediaType: 'subtitle',
+      storageReference: mediaDoc.storageReference
+    });
+  } catch (error) {
+    return errorResponse(res, 500, error.message || 'Error uploading subtitle');
+  }
+};
+
 module.exports = {
   uploadMediaImage,
+  uploadMediaAudio,
+  uploadMediaSubtitle,
   deleteMedia
 };

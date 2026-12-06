@@ -31,7 +31,7 @@ const mediaSchema = new mongoose.Schema(
     },
     mediaType: {
       type: String,
-      enum: ['image', 'audio', 'video'],
+      enum: ['image', 'audio', 'video', 'subtitle'],
       default: 'image'
     },
     storageReference: {

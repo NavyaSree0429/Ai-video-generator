@@ -3,7 +3,7 @@
 > **Document Status:** Active  
 > **Approach:** Incremental MVP-first, feature-by-feature implementation strictly upon user approval.  
 > **Budget Constraint:** Strictly Free tier (no paid APIs, no accidental billing).  
-> **Current Phase:** Phase 3 Completed (Stitch UI + Free AI Provider Engine & Video Generation) — Awaiting Approval for Phase 4  
+> **Current Phase:** Phase 4 Completed (Stitch UI + FFmpeg Video Editor & Export) — Awaiting Approval for Phase 5  
 
 ---
 
@@ -31,8 +31,8 @@ This document tracks the end-to-end development lifecycle of the **AI Video Stud
 | **Phase 1** | Project Initialization & Core Architecture Setup | 🟢 Completed | 100% |
 | **Phase 2** | User Authentication & Project Management Module (Stitch UI) | 🟢 Completed | 100% |
 | **Phase 3** | Free AI Provider Engine & Video Generation Workflow (Stitch UI) | 🟢 Completed | 100% |
-| **Phase 4** | FFmpeg Video Processing & Client Video Editor | 🟡 Next / Awaiting Approval | 0% |
-| **Phase 5** | Instagram Creator API Integration & Scheduling Engine | ⚪ Planned | 0% |
+| **Phase 4** | FFmpeg Video Processing & Client Video Editor (Stitch UI) | 🟢 Completed | 100% |
+| **Phase 5** | Instagram Creator API Integration & Scheduling Engine | 🟡 Next / Awaiting Approval | 0% |
 | **Phase 6** | Dashboard, Notifications, End-to-End Verification & Polish | ⚪ Planned | 0% |
 
 *Legend: 🟢 Completed | 🟡 In Progress / Next | ⚪ Planned | 🔴 Blocked*
@@ -48,37 +48,36 @@ This document tracks the end-to-end development lifecycle of the **AI Video Stud
 ---
 
 ### Phase 3: AI Video Generation & Free Provider Management (🟢 Completed)
-- [x] **Database Models**
-  - [x] `AIProvider.js` (Free-tier eligibility, availability, quota tracking)
-  - [x] `GenerationJob.js` (Job lifecycle, progress 0–100%, retries, cancellation, error tracking)
-  - [x] `Video.js` (Metadata, Telugu/English language, duration, aspect ratio, scenes, URLs)
-  - [x] `Media.js` (Uploaded reference image metadata & storage references)
-- [x] **Free-Tier Safeguards & AI Adapters**
-  - [x] `freeTierGuard.js` (Strict guard blocking paid providers and disabling paid fallback)
-  - [x] `ai-service/` Python adapters (`pollinations_provider.py`, `huggingface_provider.py`, `gemini_provider.py`, `tts_provider.py`, `provider_manager.py`)
-  - [x] Node.js `pythonClient.js`, `aiProvider.service.js`, and `aiContent.service.js` with resilient fallback
-- [x] **Media, Generation & Video APIs**
-  - [x] `POST /api/v1/media/images` & `DELETE /api/v1/media/:mediaId` (`upload.middleware.js`)
-  - [x] `POST /api/v1/videos/generate/text`, `/generate/image`, `/generate/long`
-  - [x] `GET /api/v1/generation-jobs`, `GET /:jobId`, `POST /:jobId/cancel`, `POST /:jobId/retry`
-  - [x] `GET /api/v1/videos`, `GET /:videoId`, `PATCH /:videoId`, `DELETE /:videoId`
-  - [x] `GET /api/v1/ai/providers`, `/providers/status`, `POST /scripts/generate`, `/captions/generate`, `/hashtags/generate`, `/translate`, `/thumbnails/generate`
-- [x] **FFmpeg Video Rendering & Background Worker**
-  - [x] `ffmpegRender.service.js` (9:16, 16:9, 1:1 MP4 rendering + Ken Burns image animation + thumbnail extraction)
-  - [x] `generationWorker.service.js` (Async progress tracking, cancellation, retry, and automatic free fallback)
-- [x] **Stitch UI Integration (`projects/7819606156979644462`)**
-  - [x] `VideoStudio.jsx` (3 modes, Gemini script assistant, drag-and-drop image upload, Telugu/English toggle, aspect ratio & duration selectors, live video preview & progress monitor)
-  - [x] `GenerationQueue.jsx` (4-card Free AI Provider health grid + Recent Generation Jobs table with status filters, Preview, Retry, Cancel)
-  - [x] Updated `Sidebar.jsx`, `AppRoutes.jsx`, `Dashboard.jsx` (`Generated Videos` live count), and `videoService.js`
+- [x] `AIProvider.js`, `GenerationJob.js`, `Video.js`, `Media.js` models + `freeTierGuard.js`
+- [x] Multi-tier free visual sourcing (`Hugging Face` -> `Pollinations.ai` -> `Wikimedia Commons` -> `Procedural Gradient`), multi-scene storyboard, and 3-tier free TTS voiceover (`Edge-TTS` -> `Google TTS` -> `Windows SAPI`)
+- [x] Stitch UI integration for `VideoStudio.jsx` and `GenerationQueue.jsx`
 
 ---
 
-### Phase 4: FFmpeg Video Processing & Client Video Editor *(Awaiting Approval)*
-- [ ] FFmpeg trimming, cropping (9:16 vertical reels formatting), text overlay, and scene concatenation
-- [ ] Audio overlay (Telugu/English voiceover + background audio mixing)
-- [ ] Subtitle rendering & burn-in engine
-- [ ] Video editing REST endpoints (`/edit/trim`, `/edit/crop`, `/edit/text`, `/edit/subtitles`, `/edit/audio`, `/edit/merge`, `/export`)
-- [ ] Client Video Editor UI (`VideoEditor.jsx`) with preview player and timeline controls
+### Phase 4: FFmpeg Video Processing & Client Video Editor (🟢 Completed)
+- [x] **FFmpeg Editing Engine (`server/services/videoEditing.service.js`)**
+  - [x] Video trimming (`POST /api/v1/videos/:videoId/edit/trim`)
+  - [x] Aspect ratio cropping (`9:16`, `16:9`, `1:1`) (`POST /api/v1/videos/:videoId/edit/crop`)
+  - [x] Text overlay burn-in (`top`, `center`, `bottom`, configurable font size) (`POST /api/v1/videos/:videoId/edit/text`)
+  - [x] Telugu & English subtitle rendering (`libass` / `.srt` burn-in) (`POST /api/v1/videos/:videoId/edit/subtitles`)
+  - [x] Audio mixing, voiceover replacement (Edge-TTS or uploaded MP3/WAV), and volume control (`POST /api/v1/videos/:videoId/edit/audio`)
+  - [x] Multi-video scene merging (`POST /api/v1/videos/:videoId/edit/merge`)
+  - [x] Non-destructive edit reset & frame thumbnail extraction (`/edit/reset`, `/edit/thumbnail`)
+  - [x] Asynchronous MP4/WebM export at `720p` or `1080p` with AI caption & hashtag saving (`POST /api/v1/videos/:videoId/export`)
+- [x] **Media Upload Extensions**
+  - [x] `POST /api/v1/media/audio` & `POST /api/v1/media/subtitles` (`upload.middleware.js`)
+- [x] **Stitch UI Integration (`projects/7819606156979644462`)**
+  - [x] `VideoEditor.jsx` (Preview stage, playback bar, Quick Action Toolbar, 4-tab Editing Inspector, and interactive Scene & Audio Timeline)
+  - [x] `ExportVideoModal.jsx` (Format, Resolution, Aspect Ratio, Gemini Caption & Hashtag generator, live export progress bar, and direct download)
+
+---
+
+### Phase 5: Instagram Creator API Integration & Scheduling Engine *(Awaiting Approval)*
+- [ ] `InstagramAccount.js` (AES-256-GCM encrypted tokens) & `PublishJob.js` Mongoose models
+- [ ] Meta Graph API client with OAuth 2.0 flow & developer mock/sandbox mode
+- [ ] Manual publish, scheduled publish, and automated publishing workers
+- [ ] Duplicate publish prevention and rate-limiting
+- [ ] Instagram account connection card (`Instagram.jsx`), publishing dialog (`Publishing.jsx`), and history table (`History.jsx`)
 
 ---
 
@@ -88,4 +87,5 @@ This document tracks the end-to-end development lifecycle of the **AI Video Stud
 | :--- | :--- | :--- | :--- |
 | **2026-11-16** | Antigravity AI | Phase 1 Completed | Foundational MERN + Static FFmpeg + Scaffolding. |
 | **2026-12-05** | Antigravity AI | Phase 2 Completed (Stitch UI) | Auth UI, Project Library, Create/Edit/Delete modals, search & filters. |
-| **2026-12-05** | Antigravity AI | Phase 3 Completed (Stitch UI) | Free AI Provider Engine, `freeTierGuard`, Python/Node adapters, Media upload, FFmpeg MP4 rendering, `VideoStudio.jsx` & `GenerationQueue.jsx`. |
+| **2026-12-05** | Antigravity AI | Phase 3 Completed (Stitch UI) | Free AI Provider Engine, `freeTierGuard`, Python/Node adapters, Media upload, multi-scene FFmpeg MP4 rendering, `VideoStudio.jsx` & `GenerationQueue.jsx`. |
+| **2026-12-06** | Antigravity AI | Phase 4 Completed (Stitch UI) | Fetched `Video Editor` & `Export Edited Video` from Stitch, built `videoEditing.service.js`, `editing.controller.js`, audio/subtitle uploads, `VideoEditor.jsx`, and `ExportVideoModal.jsx`. |

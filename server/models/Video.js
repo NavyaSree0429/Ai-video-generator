@@ -72,6 +72,10 @@ const videoSchema = new mongoose.Schema(
       type: String,
       default: ''
     },
+    originalVideoUrl: {
+      type: String,
+      default: ''
+    },
     thumbnailUrl: {
       type: String,
       default: ''
@@ -83,6 +87,24 @@ const videoSchema = new mongoose.Schema(
     narrationText: {
       type: String,
       default: ''
+    },
+    caption: {
+      type: String,
+      default: ''
+    },
+    hashtags: {
+      type: [String],
+      default: []
+    },
+    editHistory: {
+      type: [
+        {
+          action: String,
+          details: String,
+          appliedAt: { type: Date, default: Date.now }
+        }
+      ],
+      default: []
     },
     status: {
       type: String,
