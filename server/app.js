@@ -11,6 +11,7 @@ const mediaRoutes = require('./routes/media.routes');
 const videoRoutes = require('./routes/video.routes');
 const generationRoutes = require('./routes/generation.routes');
 const aiRoutes = require('./routes/ai.routes');
+const instagramRoutes = require('./routes/instagram.routes');
 const { errorHandler, notFoundHandler } = require('./middleware/error.middleware');
 
 const app = express();
@@ -53,6 +54,7 @@ app.use('/api/v1/media', mediaRoutes);
 app.use('/api/v1/videos', videoRoutes);
 app.use('/api/v1/generation-jobs', generationRoutes);
 app.use('/api/v1/ai', aiRoutes);
+app.use('/api/v1/instagram', instagramRoutes);
 
 // 404 & Centralized Error Handlers
 app.use(notFoundHandler);

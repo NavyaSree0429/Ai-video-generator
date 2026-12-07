@@ -34,6 +34,10 @@ const userSchema = new mongoose.Schema(
     isActive: {
       type: Boolean,
       default: true
+    },
+    autoPublishEnabled: {
+      type: Boolean,
+      default: false
     }
   },
   {

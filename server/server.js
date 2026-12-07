@@ -4,6 +4,7 @@ require('dotenv').config({ path: path.join(__dirname, '.env') });
 const app = require('./app');
 const { connectDB } = require('./config/db');
 const { initRedis } = require('./config/redis');
+const { startPublishScheduler, stopPublishScheduler } = require('./services/publishingWorker.service');
 
 const PORT = process.env.PORT || 5000;
 
@@ -20,9 +21,13 @@ connectDB();
 // Initialize Redis if enabled
 initRedis();
 
+// Start background Instagram scheduled-publishing worker
+startPublishScheduler();
+
 // Handle graceful shutdowns
 const shutdown = () => {
   console.log('[Server] Gracefully shutting down...');
+  stopPublishScheduler();
   server.close(() => {
     console.log('[Server] Process terminated.');
     process.exit(0);

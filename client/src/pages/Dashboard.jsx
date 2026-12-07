@@ -12,6 +12,7 @@ import {
 import api from '../services/api';
 import projectService from '../services/projectService';
 import videoService from '../services/videoService';
+import instagramService from '../services/instagramService';
 
 const Dashboard = () => {
   const [stats, setStats] = useState({
@@ -27,10 +28,11 @@ const Dashboard = () => {
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
-        const [statusRes, projectsRes, videosRes] = await Promise.allSettled([
+        const [statusRes, projectsRes, videosRes, historyRes] = await Promise.allSettled([
           api.get('/system-status'),
           projectService.getProjects({ page: 1, limit: 1 }),
           videoService.getVideos({ page: 1, limit: 1 }),
+          instagramService.getPublishingHistory({ page: 1, limit: 1 }),
         ]);
 
         if (statusRes.status === 'fulfilled' && statusRes.value?.success) {
@@ -45,6 +47,15 @@ const Dashboard = () => {
         if (videosRes.status === 'fulfilled' && videosRes.value?.success) {
           const generatedVideos = videosRes.value.data?.pagination?.totalItems || 0;
           setStats((prev) => ({ ...prev, generatedVideos }));
+        }
+
+        if (historyRes.status === 'fulfilled' && historyRes.value?.success) {
+          const summary = historyRes.value.data?.summary || {};
+          setStats((prev) => ({
+            ...prev,
+            scheduledVideos: summary.scheduled || 0,
+            publishedVideos: summary.published || 0,
+          }));
         }
       } catch (err) {
         console.warn('Dashboard load warning:', err.message);

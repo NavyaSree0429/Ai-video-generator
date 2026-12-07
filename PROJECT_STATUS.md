@@ -3,7 +3,7 @@
 > **Document Status:** Active  
 > **Approach:** Incremental MVP-first, feature-by-feature implementation strictly upon user approval.  
 > **Budget Constraint:** Strictly Free tier (no paid APIs, no accidental billing).  
-> **Current Phase:** Phase 4 Completed (Stitch UI + FFmpeg Video Editor & Export) — Awaiting Approval for Phase 5  
+> **Current Phase:** Phase 5 Completed (Stitch UI + Instagram Creator API & Scheduling Engine) — Awaiting Approval for Phase 6  
 
 ---
 
@@ -32,8 +32,8 @@ This document tracks the end-to-end development lifecycle of the **AI Video Stud
 | **Phase 2** | User Authentication & Project Management Module (Stitch UI) | 🟢 Completed | 100% |
 | **Phase 3** | Free AI Provider Engine & Video Generation Workflow (Stitch UI) | 🟢 Completed | 100% |
 | **Phase 4** | FFmpeg Video Processing & Client Video Editor (Stitch UI) | 🟢 Completed | 100% |
-| **Phase 5** | Instagram Creator API Integration & Scheduling Engine | 🟡 Next / Awaiting Approval | 0% |
-| **Phase 6** | Dashboard, Notifications, End-to-End Verification & Polish | ⚪ Planned | 0% |
+| **Phase 5** | Instagram Creator API Integration & Scheduling Engine (Stitch UI) | 🟢 Completed | 100% |
+| **Phase 6** | Dashboard, Notifications, End-to-End Verification & Polish | 🟡 Next / Awaiting Approval | 0% |
 
 *Legend: 🟢 Completed | 🟡 In Progress / Next | ⚪ Planned | 🔴 Blocked*
 
@@ -72,12 +72,12 @@ This document tracks the end-to-end development lifecycle of the **AI Video Stud
 
 ---
 
-### Phase 5: Instagram Creator API Integration & Scheduling Engine *(Awaiting Approval)*
-- [ ] `InstagramAccount.js` (AES-256-GCM encrypted tokens) & `PublishJob.js` Mongoose models
-- [ ] Meta Graph API client with OAuth 2.0 flow & developer mock/sandbox mode
-- [ ] Manual publish, scheduled publish, and automated publishing workers
-- [ ] Duplicate publish prevention and rate-limiting
-- [ ] Instagram account connection card (`Instagram.jsx`), publishing dialog (`Publishing.jsx`), and history table (`History.jsx`)
+### Phase 5: Instagram Creator API Integration & Scheduling Engine (🟢 Completed)
+- [x] `InstagramAccount.js` (AES-256-GCM encrypted tokens via `server/utils/encryptToken.js`), `PublishJob.js`, and `User.js` (`autoPublishEnabled`) + `devMemoryStore.js` offline support
+- [x] `server/integrations/instagram/metaClient.js` with OAuth 2.0 CSRF `state` verification, Meta Graph API v20.0 Reels container publish, and Developer Sandbox / Mock Mode
+- [x] `server/services/publishingWorker.service.js` & `server/controllers/instagram.controller.js` (`/api/v1/instagram/*` endpoints for connect, callback, account, disconnect, status, manual/automatic publish, schedule, history, cancel, retry)
+- [x] Duplicate publish prevention, explicit opt-in consent validation for automatic publishing, and 15s background scheduler (`server/server.js`)
+- [x] Stitch UI integration (`projects/7819606156979644462`) for `Instagram.jsx`, `Publishing.jsx`, `History.jsx`, `instagramService.js`, and live KPI counts on `Dashboard.jsx`
 
 ---
 
@@ -89,3 +89,4 @@ This document tracks the end-to-end development lifecycle of the **AI Video Stud
 | **2026-12-05** | Antigravity AI | Phase 2 Completed (Stitch UI) | Auth UI, Project Library, Create/Edit/Delete modals, search & filters. |
 | **2026-12-05** | Antigravity AI | Phase 3 Completed (Stitch UI) | Free AI Provider Engine, `freeTierGuard`, Python/Node adapters, Media upload, multi-scene FFmpeg MP4 rendering, `VideoStudio.jsx` & `GenerationQueue.jsx`. |
 | **2026-12-06** | Antigravity AI | Phase 4 Completed (Stitch UI) | Fetched `Video Editor` & `Export Edited Video` from Stitch, built `videoEditing.service.js`, `editing.controller.js`, audio/subtitle uploads, `VideoEditor.jsx`, and `ExportVideoModal.jsx`. |
+| **2026-12-07** | Antigravity AI | Phase 5 Completed (Stitch UI) | Fetched `Publish & Schedule`, `Instagram Account`, and `Publishing History` from Stitch; implemented AES-256-GCM token encryption, Meta Graph API & Sandbox client, background publishing scheduler, `/api/v1/instagram/*` routes, and React pages. |

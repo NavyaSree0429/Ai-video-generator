@@ -62,5 +62,8 @@ module.exports = {
   media: [],
   videos: [],
   generationJobs: [],
-  aiProviders: defaultProviders
+  aiProviders: defaultProviders,
+  instagramAccounts: [],
+  publishJobs: [],
+  userPreferences: new Map()
 };
