@@ -65,5 +65,6 @@ module.exports = {
   aiProviders: defaultProviders,
   instagramAccounts: [],
   publishJobs: [],
-  userPreferences: new Map()
+  userPreferences: new Map(),
+  readNotificationIds: new Map()
 };

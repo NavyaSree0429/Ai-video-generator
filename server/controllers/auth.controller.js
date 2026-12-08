@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const { generateToken } = require('../utils/generateToken');
 const { successResponse, errorResponse } = require('../utils/apiResponse');
+const devStore = require('../utils/devMemoryStore');
 
 // In-memory fallback cache when MongoDB is offline during initial local testing
 const inMemoryUsers = new Map();
@@ -195,12 +196,16 @@ const login = async (req, res) => {
  * GET /api/v1/auth/me
  */
 const getMe = async (req, res) => {
+  const userId = String(req.user._id || req.user.id);
+  const devPrefs = devStore.userPreferences.get(userId) || {};
   return successResponse(res, 200, 'User profile retrieved', {
     user: {
       id: req.user._id || req.user.id,
-      name: req.user.name,
+      name: devPrefs.name || req.user.name,
       email: req.user.email,
-      role: req.user.role
+      role: req.user.role,
+      defaultLanguage: req.user.defaultLanguage || devPrefs.defaultLanguage || 'Telugu',
+      defaultAspectRatio: req.user.defaultAspectRatio || devPrefs.defaultAspectRatio || '9:16'
     }
   });
 };
@@ -211,17 +216,26 @@ const getMe = async (req, res) => {
  */
 const updateMe = async (req, res) => {
   try {
-    const { name } = req.body;
+    const { name, defaultLanguage, defaultAspectRatio } = req.body;
     const userId = req.user._id || req.user.id;
 
     if (!name || !name.trim()) {
       return errorResponse(res, 400, 'User name is required.');
     }
 
+    const allowedLangs = ['Telugu', 'English'];
+    const allowedRatios = ['9:16', '16:9', '1:1'];
+    const nextLang = allowedLangs.includes(defaultLanguage) ? defaultLanguage : undefined;
+    const nextRatio = allowedRatios.includes(defaultAspectRatio) ? defaultAspectRatio : undefined;
+
     if (mongoose.connection.readyState === 1) {
+      const updates = { name: name.trim() };
+      if (nextLang) updates.defaultLanguage = nextLang;
+      if (nextRatio) updates.defaultAspectRatio = nextRatio;
+
       const user = await User.findByIdAndUpdate(
         userId,
-        { name: name.trim() },
+        updates,
         { new: true, runValidators: true }
       ).select('-password');
 
@@ -234,7 +248,9 @@ const updateMe = async (req, res) => {
           id: user._id,
           name: user.name,
           email: user.email,
-          role: user.role
+          role: user.role,
+          defaultLanguage: user.defaultLanguage || 'Telugu',
+          defaultAspectRatio: user.defaultAspectRatio || '9:16'
         }
       });
     }
@@ -243,13 +259,23 @@ const updateMe = async (req, res) => {
     if (memUser) {
       memUser.name = name.trim();
     }
+    const existingPrefs = devStore.userPreferences.get(String(userId)) || {};
+    const mergedPrefs = {
+      ...existingPrefs,
+      name: name.trim(),
+      defaultLanguage: nextLang || existingPrefs.defaultLanguage || 'Telugu',
+      defaultAspectRatio: nextRatio || existingPrefs.defaultAspectRatio || '9:16'
+    };
+    devStore.userPreferences.set(String(userId), mergedPrefs);
 
     return successResponse(res, 200, 'Profile updated successfully (Dev Mode)', {
       user: {
         id: userId,
         name: name.trim(),
         email: req.user.email,
-        role: req.user.role
+        role: req.user.role,
+        defaultLanguage: mergedPrefs.defaultLanguage,
+        defaultAspectRatio: mergedPrefs.defaultAspectRatio
       }
     });
   } catch (error) {

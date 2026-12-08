@@ -38,6 +38,16 @@ const userSchema = new mongoose.Schema(
     autoPublishEnabled: {
       type: Boolean,
       default: false
+    },
+    defaultLanguage: {
+      type: String,
+      enum: ['Telugu', 'English'],
+      default: 'Telugu'
+    },
+    defaultAspectRatio: {
+      type: String,
+      enum: ['9:16', '16:9', '1:1'],
+      default: '9:16'
     }
   },
   {
